@@ -76,11 +76,8 @@ rack_init(rack_t *rack, rack_type_t type, uint32_t num_magazines, uint32_t debug
 		rack->last_madvise = 0;
 
 		_malloc_lock_init(&rack->region_lock);
-		_malloc_lock_init(&rack->magazines[DEPOT_MAGAZINE_INDEX].magazine_lock);
-
-		for (int i=0; i < rack->num_magazines; i++) {
-			_malloc_lock_init(&rack->magazines[i].magazine_lock);
-		}
+		// The magazines' locks need no _malloc_lock_init(): the pages are new, and an unlocked lock is zero. Writing that
+		// gave every process memory for a magazine per CPU, 2.5 KB each in two racks, when it uses one or two.
 	}
 }
 
